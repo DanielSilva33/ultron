@@ -1,0 +1,56 @@
+/* Ported from harnaissance (MIT), web/src/styles.css; changed: scoped to .ds, the app shell and tables left out,
+   one focus ring for every control. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+
+/* ---- page --------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--text-body)/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+@layer base {
+  h1, h2, h3, p { margin: 0; }
+  button, input, textarea { font: inherit; color: inherit; }
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: var(--sp-16); top: -3rem; z-index: 50; padding: var(--sp-8) var(--sp-12); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); text-decoration: none; }
+.skip-link:focus { top: var(--sp-12); }
+
+/* Every page fills the main area. */
+.main { min-width: 0; display: flex; flex-direction: column; }
+.main:focus { outline: none; }
+.ds { flex: 1; min-width: 0; padding: 22px var(--sp-28) var(--sp-40); background: var(--bg); color: var(--text); font: var(--text-body)/1.5 var(--sans); }
+
+/* ---- reset and base (layer base: the component utilities win over it) ---- */
+@layer base {
+  .ds {
+    a { color: inherit; text-decoration: none; }
+    code, pre, time, .num { font-family: var(--mono); }
+    code { font-size: var(--text-sm); }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    h2 { display: flex; align-items: center; gap: var(--sp-10); margin: 0 0 var(--sp-14); font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+    h3 { margin: var(--sp-18) 0 var(--sp-8); font-size: var(--text-2xs); font-weight: var(--weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  }
+}
+
+/* ---- text utilities ----------------------------------------------------- */
+.ds {
+  .muted { color: var(--muted); }
+  .num { text-align: right; white-space: nowrap; font-size: var(--text-md); }
+  .ok { color: var(--ok); }
+  .bad { color: var(--bad); }
+  .small { font-size: var(--text-sm); }
+  .small.num { font-family: var(--mono); font-size: var(--text-xs); }
+  .link { color: var(--text); text-decoration: underline; text-underline-offset: 3px; border: 0; }
+  .ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ---- page head ---------------------------------------------------------- */
+.page-head { display: flex; align-items: center; gap: var(--sp-14); flex-wrap: wrap; margin-bottom: var(--sp-18); }
+.page-head > [data-slot="button"] { margin-left: auto; }
+.page-head h1 { display: inline-flex; align-items: center; gap: var(--sp-10); margin: 0; font-size: var(--text-5xl); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+
+@media (max-width: 760px) {
+  .ds { padding: var(--sp-16) var(--sp-16) var(--sp-24); }
+  .page-head { gap: var(--sp-10); margin-bottom: var(--sp-14); }
+  .page-head h1 { font-size: var(--text-4xl); }
+}

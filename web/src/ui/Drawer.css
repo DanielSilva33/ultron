@@ -1,0 +1,5 @@
+/* Ported from harnaissance (MIT), web/src/ui (Drawer); changed: styles a native <dialog>. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+/* A panel from the right edge, the whole screen on a phone. */
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(680px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 0; border-left: 1px solid var(--border); background: var(--surface); }
+.drawer::backdrop { background: var(--scrim); }
+@media (max-width: 760px) { .drawer { width: 100vw; border-left: 0; } }

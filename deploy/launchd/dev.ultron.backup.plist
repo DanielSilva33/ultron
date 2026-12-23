@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Ultron backup every 6 hours, and at a login when one is due (a Mac that is
+  on for less never gets to the interval): pg_dump + restic to a server of yours (docs/operations.md#backup).
+  A template: `ultron install` fills it, writes it into
+  ~/Library/LaunchAgents and loads it when config.json has a backup block.
+  A LaunchAgent runs in the login session, so it can read the Keychain.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.__NAME__.backup</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__ULTRON_BIN__</string>
+		<string>backup</string>
+		<string>run</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>ULTRON_HOME</key>
+		<string>__ULTRON_HOME__</string>
+		<key>PATH</key>
+		<string>__PATH__</string>
+		<key>ULTRON_BACKUP_IF_DUE</key>
+		<string>1</string>
+	</dict>
+	<key>StartInterval</key>
+	<integer>21600</integer>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>10</integer>
+	<key>Umask</key>
+	<integer>63</integer>
+	<key>StandardOutPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-backup.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-backup.log</string>
+</dict>
+</plist>

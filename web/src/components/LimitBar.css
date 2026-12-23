@@ -1,0 +1,18 @@
+.limit { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: var(--sp-4) var(--sp-8); }
+.limit-name { color: var(--text-soft); font-size: var(--text-md); }
+.limit-used { font-size: var(--text-md); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.limit progress { grid-column: 1 / -1; appearance: none; display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; overflow: hidden; background: var(--fill); }
+.limit progress::-webkit-progress-bar { background: var(--fill); }
+.limit progress::-webkit-progress-value { background: var(--text-soft); border-radius: 6px; }
+.limit progress::-moz-progress-bar { background: var(--text-soft); border-radius: 6px; }
+.limit-reset { grid-column: 1 / -1; color: var(--muted); font-size: var(--text-xs); }
+.limit[data-level="elevated"] .limit-used { color: var(--warn); }
+.limit[data-level="elevated"] progress::-webkit-progress-value { background: var(--warn); }
+.limit[data-level="elevated"] progress::-moz-progress-bar { background: var(--warn); }
+.limit[data-level="critical"] .limit-used { color: var(--bad); }
+.limit[data-level="critical"] progress::-webkit-progress-value { background: var(--bad); }
+.limit[data-level="critical"] progress::-moz-progress-bar { background: var(--bad); }
+.limit--compact { gap: 3px var(--sp-8); }
+.limit--compact .limit-name, .limit--compact .limit-used { font-size: var(--text-xs); }
+.limit--compact .limit-reset { font-size: var(--text-3xs); }
+.limit--compact progress { height: 4px; }

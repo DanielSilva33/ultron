@@ -1,0 +1,6 @@
+.git
+bin
+web/node_modules
+**/*.log
+web/dist
+web/dist-mock

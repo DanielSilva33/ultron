@@ -1,0 +1,17 @@
+.ultron h1 { margin: 0 0 var(--sp-8); font-size: var(--text-5xl); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.ultron-stage { display: grid; justify-items: center; text-align: center; gap: var(--sp-6); margin: 0 auto var(--sp-24); max-width: 560px; }
+.ultron-sphere { width: min(480px, 100%, 58vh); }
+.ultron-state { margin: 0; font-size: 28px; font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.ultron-state::before, .home-state::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.5em; border-radius: 50%; background: var(--info-soft); vertical-align: 0.12em; }
+.ultron-state[data-tone="amber"]::before, .home-state[data-tone="amber"]::before { background: var(--warn); border-radius: 1px; }
+.ultron-state[data-tone="red"]::before, .home-state[data-tone="red"]::before { background: var(--bad); border-radius: 0; }
+.ultron-state[data-tone="dim"]::before, .home-state[data-tone="dim"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.ultron-detail { margin: 0; color: var(--muted); }
+.ultron-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-16); width: 100%; margin-top: var(--sp-16); text-align: left; }
+.ultron-demo { display: grid; gap: var(--sp-10); max-width: 760px; margin: 0 auto; }
+.ultron-demo-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-6); }
+.ultron-demo-name { width: 48px; color: var(--muted); font-size: var(--text-sm); }
+.ultron-level { display: inline-flex; align-items: center; gap: var(--sp-8); margin-left: var(--sp-12); color: var(--muted); font-size: var(--text-sm); }
+.ultron-level input { accent-color: var(--accent); }
+.ultron-size { flex: none; width: 160px; }
+.ultron-size[data-px="48"] { width: 48px; }

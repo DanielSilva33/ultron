@@ -1,0 +1,33 @@
+/* Ported from harnaissance (MIT), web/src/Overview.css; changed: renamed, two-line rows, the face in the head.
+   Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+.home-head { display: flex; align-items: center; gap: var(--sp-16); margin-bottom: var(--sp-18); }
+.home-head h1 { margin: 0; font-size: var(--text-5xl); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.home-head p { margin: 0; }
+.home-face { flex: none; width: 180px; margin: calc(-1 * var(--sp-16)) 0; border-radius: 50%; }
+.home-state { margin-bottom: var(--sp-2); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); letter-spacing: 0.04em; text-transform: uppercase; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--sp-16); }
+.home-block { margin: 0; min-width: 0; }
+.home-block h2 { margin: 0; font-size: var(--text-lg); }
+.home-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-8); margin-bottom: var(--sp-6); }
+.home-more { color: var(--muted); font-size: var(--text-sm); }
+.home-more:hover { color: var(--text); text-decoration: underline; }
+.home-block ul { margin: 0; padding: 0; list-style: none; }
+.home-block li { display: flex; align-items: center; gap: var(--sp-10); border-top: 1px solid var(--divider); }
+.home-block li:first-child { border-top: 0; }
+.home-block li > a { flex: 1; min-width: 0; display: grid; gap: var(--sp-2); padding: var(--sp-10) 0; }
+.home-block li > a:hover .home-title { text-decoration: underline; }
+.home-line { display: flex; gap: var(--sp-8); min-width: 0; }
+.home-code { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.home-title, .home-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-note { color: var(--muted); font-size: var(--text-sm); }
+.home-note.whole { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-soft); }
+.home-block li:has(.whole) { align-items: flex-start; }
+.home-block li:has(.whole) > :last-child { margin-top: var(--sp-10); }
+.home-limits { display: grid; align-content: start; gap: var(--sp-16); }
+.home-limits section { display: grid; gap: var(--sp-14); }
+.ds .home-limits h3 { margin: 0; font-size: var(--text-xs); letter-spacing: 0; text-transform: none; }
+
+@media (max-width: 760px) {
+  .home-face { width: 120px; margin: calc(-1 * var(--sp-12)) calc(-1 * var(--sp-8)); }
+  .home-block { padding: var(--sp-16); }
+}

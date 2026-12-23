@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "roots": ["/Users/alice/code"],
+  "host": { "name": "mac-1", "kind": "mac" },
+  "default_tier": "telemetry",
+  "tiers": {
+    "demo-app": "full",
+    "demo-api": "standard",
+    "secret-lab": "off"
+  },
+  "aliases": {
+    "old-demo-app": "demo-app"
+  },
+  "providers": {
+    "claude": { "harness": "claude-code", "backend": "anthropic", "meter": "anthropic-plan" },
+    "codex": { "harness": "codex", "backend": "openai", "meter": "openai-plan" },
+    "local": {
+      "harness": "claude-code",
+      "backend": "ollama",
+      "base_url": "http://127.0.0.1:11434",
+      "model": "demo-model",
+      "meter": "none"
+    }
+  },
+  "routing": {
+    "default": "claude",
+    "roles": {
+      "implement": { "class": "write", "provider": "claude", "model": "opus", "effort": "high" },
+      "review": { "class": "read", "provider": "claude", "fallback": ["local"] },
+      "summarise": { "class": "read", "provider": "local" }
+    }
+  },
+  "limits": {
+    "sources": [
+      { "path": "/Users/alice/.cache/claude/limits.json", "shape": "claude-statusline", "meter": "anthropic-plan" }
+    ]
+  },
+  "orchestrator": {
+    "demo-app": { "state_file": ".worktrees/.state/orchestrator-now.md", "production_repos": ["demo-api"] }
+  },
+  "governor": {
+    "max_agents": 3,
+    "hold_5h": 95,
+    "rules": { "halt": "deny", "five_hour": "observe", "seven_day": "observe", "agents": "observe", "item": "observe" }
+  },
+  "never_publish": ["example-org"],
+  "turns": { "enabled": false },
+  "harvest": { "enabled": false },
+  "index": {
+    "roots": [
+      { "name": "notes", "root": "/Users/alice/notes", "scope": "global" },
+      { "name": "demo-app", "root": "/Users/alice/code/demo-app", "scope": "project:demo-app", "paths": ["docs", "README.md"] }
+    ],
+    "discover": { "claude": "/Users/alice/.claude", "vault": "/Users/alice/vault", "repos": true, "enable": [] },
+    "deny": ["private-client"]
+  },
+  "gate": {
+    "lock": "/Users/alice/.cache/demo-gate.lock",
+    "lock_wait": "45m",
+    "checks": {
+      "demo-app": {
+        "check": { "argv": ["/bin/sh", "scripts/check.sh"], "env": { "GOFLAGS": "-p=3" }, "timeout": "60m" }
+      }
+    },
+    "repos": {
+      "demo-app": { "path": "/Users/alice/code/demo-app", "main": "main", "remote": "git@example.com:alice/demo-app.git" }
+    }
+  },
+  "backup": {
+    "repository": "rest:http://backup-host:8000/mac-1/",
+    "rest_user": "mac-1",
+    "keep_dumps": 7,
+    "sets": [
+      { "name": "ultron-memory", "paths": ["/Users/alice/.config/ultron/memory"] },
+      { "name": "ultron-spool", "paths": ["/Users/alice/.config/ultron/spool"] },
+      { "name": "ultron-repo", "paths": ["/Users/alice/code/ultron"], "exclude": ["node_modules", "web/dist"] },
+      { "name": "code", "paths": ["/Users/alice/code/demo-app"], "exclude": ["node_modules", "dist"] },
+      { "name": "vault", "paths": ["/Users/alice/notes"], "exclude": [".trash"] }
+    ]
+  }
+}

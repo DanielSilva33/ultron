@@ -1,0 +1,35 @@
+(version 1)
+(deny default)
+(allow process-fork)
+(allow process-info* (target same-sandbox))
+(allow signal (target same-sandbox))
+(allow sysctl-read)
+; system
+(allow file-read* (literal "/"))
+(allow file-read-metadata (literal "/dev") (literal "/etc") (literal "/tmp") (literal "/var") (literal "/private") (literal "/private/tmp") (literal "/private/var") (literal "/private/var/db") (literal "/Library") (literal "/Library/Developer"))
+(allow file-read* process-exec (subpath "/bin") (subpath "/sbin") (subpath "/usr") (subpath "/System") (subpath "/Library/Developer/CommandLineTools") (subpath "/private/etc") (subpath "/private/var/db/timezone") (subpath "/private/var/select") (subpath "/dev/fd"))
+(allow file-read* file-write* (literal "/dev/null") (literal "/dev/zero") (literal "/dev/random") (literal "/dev/urandom") (literal "/dev/dtracehelper"))
+; the way to each grant: metadata only
+(allow file-read-metadata (literal "/Users") (literal "/Users/alice") (literal "/Users/alice/.local") (literal "/Users/alice/.local/share") (literal "/Users/alice/.local/share/ultron") (literal "/Users/alice/.local/share/ultron/browsers") (literal "/Users/alice/.local/share/ultron/lane") (literal "/Users/alice/.local/share/ultron/lane/demo-app") (literal "/Users/alice/.local/share/ultron/lane/demo-app/run") (literal "/Users/alice/.nvm") (literal "/Users/alice/.nvm/versions") (literal "/Users/alice/.nvm/versions/node") (literal "/Users/alice/Library") (literal "/Users/alice/Library/Caches") (literal "/Users/alice/Library/Caches/ultron") (literal "/Users/alice/Library/Caches/ultron/gate") (literal "/Users/alice/Library/Caches/ultron/gate/demo-app") (literal "/Users/alice/www"))
+; grants
+(allow file-read* process-exec (subpath "/Users/alice/.local/share/ultron/browsers/chromium_headless_shell-1234") (subpath "/Users/alice/.nvm/versions/node/v24.0.0"))
+(allow file-read* (subpath "/Users/alice/www/shared-lib"))
+(allow file-read* process-exec (subpath "/Users/alice/.local/share/ultron/lane/demo-app/cache") (subpath "/Users/alice/.local/share/ultron/lane/demo-app/run/gate-1") (subpath "/Users/alice/Library/Caches/ultron/gate/demo-app/check-1") (subpath "/Users/alice/www/demo-app"))
+(allow file-write* (subpath "/Users/alice/.local/share/ultron/lane/demo-app/run/gate-1") (subpath "/Users/alice/Library/Caches/ultron/gate/demo-app/check-1"))
+; network: loopback only, by port
+(allow network-outbound (remote ip "localhost:49152"))
+(allow network-bind network-inbound (local ip "localhost:4310"))
+(allow network-outbound (remote ip "localhost:4310"))
+(allow network-bind network-inbound (local ip "localhost:4311"))
+(allow network-outbound (remote ip "localhost:4311"))
+; browser
+(allow mach-register mach-lookup (global-name-regex #"^org\.chromium\.Chromium\.MachPortRendezvousServer\.[0-9]+$"))
+(allow iokit-open-user-client (iokit-user-client-class "RootDomainUserClient"))
+; always closed, whatever a grant above opened
+(deny file-read* file-write* process-exec (subpath "/Library/Keychains") (subpath "/Users/alice/.aws") (subpath "/Users/alice/.config/gh") (subpath "/Users/alice/.config/ultron") (subpath "/Users/alice/.docker") (subpath "/Users/alice/.netrc") (subpath "/Users/alice/.ssh") (subpath "/Users/alice/Library/Application Support") (subpath "/Users/alice/Library/Keychains") (subpath "/private/var/run/docker.sock"))
+(deny file-read* file-write* process-exec (regex #"^/Users/alice/\.claude"))
+(deny file-read* file-write* process-exec (require-all (regex #"/\.[eE][nN][vV][^/]*(/|$)") (require-not (regex #"/\.[eE][nN][vV]\.[eE][xX][aA][mM][pP][lL][eE]$"))))
+(deny file-write* (subpath "/Users/alice/www/demo-app"))
+(deny file-write-create file-write-unlink (literal "/Users/alice/Library/Caches/ultron/gate/demo-app/check-1") (literal "/Users/alice/.local/share/ultron/lane/demo-app/run/gate-1"))
+(deny file-write* (subpath "/Users/alice/.local/share/ultron/lane/demo-app/cache"))
+(deny file-write* (subpath "/Users/alice/Library/Caches/ultron/gate/demo-app/check-1/.git"))

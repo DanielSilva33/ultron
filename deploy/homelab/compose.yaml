@@ -1,0 +1,30 @@
+# Backup target on another machine of yours: restic rest-server, append-only, so a
+# compromised Mac can add snapshots but never delete or rewrite history.
+# Pruning runs here, by the operator, never from the Mac (docs/operations.md#backup).
+# Bind it to a private VPN address only: it speaks plain http. There is no .env:
+#   ULTRON_BACKUP_BIND=<VPN address of this machine> docker compose -f deploy/homelab/compose.yaml up -d
+# ULTRON_BACKUP_MAX_SIZE (bytes) overrides the 50 GiB quota.
+name: ultron-backup
+
+services:
+  rest-server:
+    image: restic/rest-server:0.14.0@sha256:d2aff06f47eb38637dff580c3e6bce4af98f386c396a25d32eb6727ec96214a5
+    container_name: ultron-backup
+    environment:
+      # --private-repos: user mac-1 reaches only /mac-1/.
+      # --max-size caps all repositories together (bytes, default 50 GiB),
+      # so a runaway or hostile client cannot fill that machine's disk.
+      OPTIONS: "--append-only --private-repos --max-size ${ULTRON_BACKUP_MAX_SIZE:-53687091200}"
+    ports:
+      - "${ULTRON_BACKUP_BIND:?set ULTRON_BACKUP_BIND to a private VPN address}:8000:8000"
+    volumes:
+      - ultron-backup-data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+volumes:
+  ultron-backup-data:

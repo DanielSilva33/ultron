@@ -1,0 +1,129 @@
+name: ultron
+services:
+  ultron-pg:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    container_name: ultron-pg
+    environment:
+      POSTGRES_USER: ultron
+      POSTGRES_DB: ultron
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_password]
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - ultron-pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ultron -d ultron"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+  migrate:
+    image: ultron-brain:dev
+    container_name: ultron-migrate
+    command: ["migrate"]
+    depends_on:
+      ultron-pg:
+        condition: service_healthy
+    environment:
+      ULTRON_DATABASE_URL: postgres://ultron@ultron-pg:5432/ultron?sslmode=disable
+      ULTRON_DATABASE_PASSWORD_FILE: /run/secrets/pg_password
+      ULTRON_APP_PASSWORD_FILE: /run/secrets/pg_app_password
+      ULTRON_RO_PASSWORD_FILE: /run/secrets/pg_ro_password
+    secrets: [pg_password, pg_app_password, pg_ro_password]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+  brain:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        TAGS: ${ULTRON_BUILD_TAGS:-}
+    image: ultron-brain:dev
+    container_name: ultron-brain
+    depends_on:
+      ultron-pg:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      ULTRON_LISTEN: 0.0.0.0:7730
+      ULTRON_PUBLIC_PORT: "7730"
+      ULTRON_DATABASE_URL: postgres://ultron_app@ultron-pg:5432/ultron?sslmode=disable
+      ULTRON_DATABASE_PASSWORD_FILE: /run/secrets/pg_app_password
+      ULTRON_RO_PASSWORD_FILE: /run/secrets/pg_ro_password
+      ULTRON_TOKEN_HASHES_FILE: /run/secrets/token_hashes
+      ULTRON_INDEX_FILE: /run/ultron-index/roots.json
+      ULTRON_LOG_LEVEL: info
+      ULTRON_SEARCH_LOG_DAYS: ${ULTRON_SEARCH_LOG_DAYS:-180}
+      ULTRON_ITEM_LEASE: ${ULTRON_ITEM_LEASE:-120m}
+      ULTRON_ITEM_HOLD_7D: ${ULTRON_ITEM_HOLD_7D:-55}
+      ULTRON_MEMORY_DIR: /var/lib/ultron/memory
+      ULTRON_TURN_RETENTION_DAYS: ${ULTRON_TURN_RETENTION_DAYS:-0}
+      ULTRON_HARVEST: ${ULTRON_HARVEST:-off}
+      ULTRON_EMBED_URL: http://embedder:8080/v1/embeddings
+      ULTRON_EMBED_MODEL: granite-r2-f16-13cf906c
+      ULTRON_EMBED_NET: 10.221.0.0/28
+    networks: [default, embed]
+    secrets: [pg_app_password, pg_ro_password, token_hashes]
+    volumes:
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/memory:/var/lib/ultron/memory
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/index:/run/ultron-index:ro
+    ports:
+      - "127.0.0.1:7730:7730"
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/ultron", "doctor", "--healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+  embedder:
+    image: ghcr.io/ggml-org/llama.cpp@sha256:ab99642c0973d2fd4ba23b8ebfd3431b68f3008fcb2ba0273ef26958828b7131
+    container_name: ultron-embedder
+    environment:
+      EMBED_SHA256: 13cf906cd8dec39c8885bb98d452e1ded48af8a81be0f14c542075470621c6bc
+      EMBED_MODEL: granite-r2-f16-13cf906c
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "$$EMBED_SHA256  /models/granite-f16.gguf" | sha256sum -c - >/dev/null || { echo "embedder: model sha256 mismatch" >&2; exit 2; }
+        exec /app/llama-server -m /models/granite-f16.gguf --alias "$$EMBED_MODEL" --embeddings --host 0.0.0.0 --port 8080 -np 4 -c 2048 -b 2048 -ub 512 --no-slots -t 4
+    volumes:
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/models:/models:ro
+    networks: [embed]
+    mem_limit: 768m
+    cpus: 4
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: on-failure:3
+networks:
+  default: {}
+  embed:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.221.0.0/28
+secrets:
+  pg_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_password
+  pg_app_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_app_password
+  pg_ro_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_ro_password
+  token_hashes:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/token-hashes.json
+volumes:
+  ultron-pgdata:
+    name: ultron-pgdata

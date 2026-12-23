@@ -1,0 +1,5 @@
+.ds.login { min-height: 100dvh; display: grid; place-items: center; }
+.login-form { display: grid; gap: var(--sp-18); width: 100%; max-width: 360px; }
+.login-form h1 { margin: 0; font-size: var(--text-6xl); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.login-expired { margin: 0; padding: var(--sp-10) var(--sp-14); border: 1px solid var(--warn-border); border-radius: var(--radius-input); background: var(--warn-bg); color: var(--warn); font-size: var(--text-md); }
+@media (max-width: 760px) { .login-form [data-slot="button"] { min-height: var(--touch); } }

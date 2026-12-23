@@ -1,0 +1,13 @@
+/* The run drawer. */
+.run-drawer { width: min(520px, 100vw); padding: var(--sp-20) var(--sp-24); }
+.run-drawer-head { display: flex; align-items: center; gap: var(--sp-10); }
+.run-drawer-head h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.run-end { margin: var(--sp-12) 0 var(--sp-4); }
+.run-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-6) var(--sp-16); margin: 0; font-size: var(--text-md); }
+.run-fact { display: contents; }
+.run-facts dt { color: var(--muted); }
+.run-facts dd { margin: 0; overflow-wrap: anywhere; }
+.run-tools { list-style: none; margin: 0; padding: 0; font-size: var(--text-md); }
+.run-tools li { display: flex; gap: var(--sp-10); padding: var(--sp-6) 0; border-top: 1px solid var(--divider); }
+.run-tools code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .run-drawer { width: 100vw; padding: var(--sp-16); } }

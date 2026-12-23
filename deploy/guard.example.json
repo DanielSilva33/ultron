@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "shell_tools": ["Bash"],
+  "write_tools": ["Edit", "Write", "NotebookEdit"],
+  "worktrees": ".worktrees",
+  "checkouts": ["demo-api", "demo-app", "docs", "qa", "~/code/ultron"],
+  "roles": {
+    "backend-dev": { "write": [".worktrees/demo-api", ".worktrees/docs", ".worktrees/ultron"] },
+    "frontend-dev": { "write": [".worktrees/demo-app", ".worktrees/docs", ".worktrees/ultron"] },
+    "brand-designer": { "write": [".worktrees/demo-app", ".worktrees/docs"] },
+    "qa-verifier": { "write": [".worktrees/demo-api", ".worktrees/demo-app", ".worktrees/docs", ".worktrees/qa"] },
+    "chore": { "write": [".worktrees/demo-api", ".worktrees/demo-app", ".worktrees/docs"] },
+    "code-reviewer": { "write": [], "read_only": true },
+    "security-reviewer": { "write": [], "read_only": true },
+    "architect": {}
+  },
+  "text": [
+    {
+      "who": "agents",
+      "match": "(?i)\\.config/ultron\\b|\\$\\{?ULTRON_HOME\\}?/+(tokens|pg_)",
+      "reason": "agents may not name ~/.config/ultron (tokens, DB passwords). Run the gate through .claude/bin/ultron-env."
+    },
+    {
+      "who": "agents",
+      "match": "(?i)/\\.config($|[^A-Za-z0-9_.-])|(^|[\\s=:(])\\.config/",
+      "reason": "agents may not name ~/.config: it holds tokens and passwords. The wrappers in .claude/bin read what a check needs."
+    }
+  ],
+  "attribution": {
+    "match": "(?i)co-authored-by|claude-session:|generated with \\[claude code\\]",
+    "reason": "attribution trailers are forbidden; Alice is the sole author. Remove Co-Authored-By / Claude-Session / 'Generated with Claude Code'."
+  },
+  "read_only_commands": [
+    "git", "rg", "grep", "ls", "cat", "head", "tail", "sed", "wc", "find", "jq", "go", "gofmt", "govulncheck", "npm", "echo",
+    "pwd", "diff", "sort", "uniq", "tree", "file", "stat", "true", "test", "[", "ultron"
+  ],
+  "read_only_args": {
+    "sed": "^-[A-Za-z]*i|^--in-place",
+    "find": "^-(okdir|fprint0|fls)$",
+    "rg": "^--(pre|hostname-bin)(=|$)",
+    "git": "^(--output(=|$)|--open-files-in-pager|-[a-z]*O)",
+    "gofmt": "^--?w(=|$)",
+    "sort": "^(-[A-Za-z]*o|--output|--compress-program)",
+    "tree": "^-[A-Za-z]*o$",
+    "npm": "^(fix|--fix)$",
+    "go": "^(--?(vettool|toolexec)(=|$)|-[wu]$)"
+  },
+  "secret_files": {
+    "name": "(?i)(^|[/=@:,'\"({])\\.env(\\.[A-Za-z0-9_-]+)*(\\.?[*?\\[{~]|['\"),:}]|$)",
+    "word": "(?i)(^|/)\\.env(\\.[A-Za-z0-9_-]+)*$",
+    "except": "(?i)\\.env\\.example($|[^A-Za-z0-9_.-])",
+    "not_run": ["test", "[", "[["],
+    "samples": [".env", ".env.local", ".env.prod"],
+    "reason": "commands may not touch env files ({arg}). Use .claude/bin/demo-api-env or the qa profile.",
+    "search_reason": "a recursive grep over {arg} reads the env files of {checkout}. Name a subfolder, or add --exclude='.env*'."
+  },
+  "hidden_verbs": ["push", "reset", "clean", "checkout", "railway", "vercel", "docker"],
+  "commands": [
+    { "who": "read_only", "run": ["ultron"], "arg1_not": "^(search|get)$", "reason": "reviewers are read-only; 'ultron' is not on the read-only list." },
+    { "who": "read_only", "run": ["sed"], "arg": "^-i$", "reason": "reviewers may use sed -n only." },
+    { "who": "read_only", "run": ["sed"], "no_arg": "^-n", "reason": "reviewers may use sed -n only." },
+    { "who": "read_only", "run": ["find"], "arg": "^-(exec|execdir|delete|ok|fprint|fprintf)$", "reason": "reviewers may not run find actions." },
+    { "who": "read_only", "run": ["go"], "arg1_not": "^(vet|list|doc|version|env)$", "reason": "reviewers may run go vet/list/doc/version only." },
+    { "who": "read_only", "run": ["npm"], "arg1_not": "^(audit|ls)$", "reason": "reviewers may run npm audit/ls only." },
+    { "run": ["source", "."], "arg1": "(?i)(^|[/=@:,'\"({])\\.env(\\.[A-Za-z0-9_-]+)*(\\.?[*?\\[{~]|['\"),:}]|$)", "reason": "sourcing an env file is not allowed." },
+    {
+      "run": ["railway", "vercel"],
+      "reason": "the {cmd} CLI acts on production. That is Alice's, from a dashboard or his own terminal."
+    },
+    { "run": ["make"], "arg": "^reset-demo$", "reason": "make reset-demo empties the demo database." },
+    {
+      "run": ["go"],
+      "arg1": "^(run|test)$",
+      "checkout": ["demo-api"],
+      "reason": "running demo-api code from the main checkout loads the ambient demo-api/.env. Use a worktree + .claude/bin/demo-api-env."
+    },
+    {
+      "run": ["make"],
+      "arg": "^(run$|test$|migrate)",
+      "checkout": ["demo-api"],
+      "reason": "running demo-api code from the main checkout loads the ambient demo-api/.env. Use a worktree + .claude/bin/demo-api-env."
+    },
+    {
+      "run": ["make"],
+      "bare": true,
+      "checkout": ["demo-api"],
+      "reason": "running demo-api code from the main checkout loads the ambient demo-api/.env. Use a worktree + .claude/bin/demo-api-env."
+    },
+    {
+      "path": "^\\./",
+      "checkout": ["demo-api"],
+      "reason": "running demo-api code from the main checkout loads the ambient demo-api/.env. Use a worktree + .claude/bin/demo-api-env."
+    },
+    {
+      "run": ["serve-demo-api.sh"],
+      "dir_var": "API_DIR",
+      "reason": "serve-demo-api.sh must target a worktree: API_DIR=<.worktrees/demo-api/ITEM> ./bin/serve-demo-api.sh"
+    },
+    {
+      "run": ["npx", "bunx", "pnpx", "dlx"],
+      "arg": "^@?(openai/codex|google/gemini-cli|sourcegraph/amp)\\b",
+      "reason": "starting another agent harness through a package runner is not allowed; use `ultron dispatch`."
+    },
+    {
+      "run": ["pnpm", "yarn"],
+      "arg1": "^dlx$",
+      "arg": "^@?(openai/codex|google/gemini-cli|sourcegraph/amp)\\b",
+      "reason": "starting another agent harness through a package runner is not allowed; use `ultron dispatch`."
+    },
+    {
+      "run": ["npm"],
+      "arg1": "^exec$",
+      "arg": "^@?(openai/codex|google/gemini-cli|sourcegraph/amp)\\b",
+      "reason": "starting another agent harness through a package runner is not allowed; use `ultron dispatch`."
+    },
+    {
+      "run": ["codex", "gemini", "aider", "opencode", "cursor-agent", "goose", "amp", "qwen", "crush", "copilot", "droid", "kiro-cli"],
+      "reason": "'{cmd}' is another agent harness and would run outside these guards; only `ultron dispatch` may start it."
+    },
+    {
+      "path": "Codex\\.app/",
+      "reason": "'{cmd}' is another agent harness and would run outside these guards; only `ultron dispatch` may start it."
+    },
+    {
+      "who": "agents",
+      "run": ["docker"],
+      "arg": "^ultron-|ultron/deploy/compose\\.yaml$|^deploy/compose\\.yaml$",
+      "reason": "the live Ultron containers are the orchestrator's; agents use their own gate DB."
+    },
+    {
+      "who": "agents",
+      "run": ["docker"],
+      "object": "^(--[a-z-]+=)?ultron([-_]|$)",
+      "reason": "the live Ultron containers are the orchestrator's; agents use their own gate DB."
+    },
+    {
+      "who": "agents",
+      "run": ["docker"],
+      "arg": "^compose$",
+      "reason": "agents may not run docker compose: from the wrong folder it reaches the live Ultron stack. Use scripts/test-pg.sh."
+    },
+    {
+      "who": "agents",
+      "run": ["docker-compose"],
+      "reason": "agents may not run docker compose: from the wrong folder it reaches the live Ultron stack. Use scripts/test-pg.sh."
+    },
+    {
+      "who": "agents",
+      "run": ["security"],
+      "reason": "agents may not run the macOS `security` tool: it reads the passwords in the Keychain."
+    }
+  ],
+  "wrappers": [
+    { "name": "demo-api-env", "skip": 2 },
+    { "name": "ultron-env", "scratch": true }
+  ],
+  "clis": [
+    {
+      "name": "ultron",
+      "names": "^ultron([-.]|$)",
+      "package": "cmd/ultron",
+      "module": "github.com/DanielSilva33/ultron/cmd/ultron",
+      "allow": [
+        { "verbs": ["mark", "card", "runs", "search", "get", "version", "help", "-h", "--help"], "not_arg1": "^prune$" },
+        { "verbs": ["doctor"], "not_arg1": "^prune$", "not_arg": "^-*(counts|probe)(=|$)" },
+        { "verbs": ["project ls"] },
+        { "verbs": ["board"], "not_arg1": "^(open|close)$" },
+        { "verbs": ["backfill"], "needs": "--dry-run", "not_arg": "^--?dry-run=" },
+        { "verbs": ["memory propose", "memory flag"], "not_arg": "^-*operator(=|$)" },
+        {
+          "verbs": ["item ls", "item next", "item show", "item propose", "item claim", "item ask", "item block"],
+          "not_arg": "^-+(operator|token-file)(=|$)"
+        }
+      ],
+      "reason": "agents may run only `ultron mark|card <run>|runs|project ls|doctor (not --counts, --probe)|search|get|memory propose|memory flag|board|item ls,next,show,propose,claim,ask,block`, under any binary name; use .claude/bin/ultron-env to try a build (got 'ultron {verb}')."
+    }
+  ],
+  "git": {
+    "read": [
+      "status", "diff", "log", "show", "blame", "grep", "ls-files", "rev-parse", "remote", "branch", "describe", "cat-file",
+      "shortlog", "ls-remote", "merge-base", "name-rev"
+    ],
+    "push": {
+      "remote": "origin",
+      "branch": "^item/[A-Za-z0-9._/-]+$",
+      "branches": "item/*",
+      "flags": ["-u", "--set-upstream", "-n", "--dry-run"],
+      "note": "main ships through Alice's PR merge."
+    },
+    "rules": [
+      {
+        "run": ["worktree"],
+        "arg1": "^remove$",
+        "arg": "^(-f|--force)$",
+        "reason": "git worktree remove --force is not allowed; a dirty worktree is Alice's call."
+      },
+      {
+        "run": ["rebase", "filter-branch", "filter-repo"],
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["reset"],
+        "arg": "^--(hard|merge|keep)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["clean"],
+        "arg": "^-.*f",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["checkout"],
+        "arg": "^(--|\\.|-f|--force|-B)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["checkout"],
+        "min_words": 2,
+        "no_arg": "^(-b|--orphan)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["switch"],
+        "arg": "^(-C|--force-create|--discard-changes|-f|--force)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["restore"],
+        "no_arg": "^--staged$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["restore"],
+        "arg": "^(--worktree|-W)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["stash"],
+        "arg1": "^(drop|clear)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["update-ref"],
+        "arg": "^-d$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["reflog"],
+        "arg1": "^(expire|delete)$",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      },
+      {
+        "run": ["gc"],
+        "arg": "^--prune",
+        "checkout": ["*"],
+        "reason": "'git {cmd} {args}' in the main checkout of {checkout} can destroy uncommitted work."
+      }
+    ]
+  },
+  "gh": {
+    "read": ["pr view", "pr list", "pr diff", "pr checks", "pr status", "run list", "run view", "repo view", "auth status"],
+    "main": ["pr create", "pr edit", "pr comment", "pr ready", "pr merge"],
+    "deny": ["pr review"],
+    "deny_api": "merge",
+    "deny_reason": "merging or approving PRs is Alice's gate."
+  },
+  "write": {
+    "deny": [
+      {
+        "name": "(?i)^\\.env(\\..+)?$",
+        "except": "(?i)^\\.env\\.example$",
+        "reason": "env files are never written by Claude. Explicit env lives in .claude/bin/demo-api-env and qa/env/."
+      }
+    ],
+    "scratch": ["/private/tmp/claude-", "/tmp/claude-"],
+    "agents": [".worktrees", "internal-docs/analysis/**"],
+    "shell_closed": ["~/.claude", "~/.local/bin", "~/.config"],
+    "shell_reason": "agents may not write {arg} from the shell. Write under .worktrees/, internal-docs/analysis/ or a scratch folder.",
+    "snapshot": {
+      "dir": ".doc-history",
+      "docs": ["*.md", "internal-docs/*.md", "internal-docs/architecture", "internal-docs/operations", "internal-docs/design"]
+    }
+  },
+  "mcp": {
+    "railway": {
+      "read": "^(list-|get-|describe-|search-|fetch-docs$|environment-status$|domain-status$|http-(error-rate|requests|response-time)$|railql-schema$)",
+      "never": ["get-bucket-credentials", "railway-agent"],
+      "main_only": ["list-variables"],
+      "main_write": true,
+      "hand": "^(delete-|drop-|reset-|restore-|fork-|revert-|uninstall-|upgrade-|run-)",
+      "reason": "{server} write '{name}' is Alice's. Give him the dashboard steps ([HAND]) instead."
+    },
+    "vercel": {
+      "read": "^(list_|get_|search_|count_|aggregate_|read_|find_|filter_project_envs$|git_namespaces$)",
+      "never": [
+        "get_access_to_vercel_url", "get_or_create_drive", "get_project_deletion_link", "get_flags_project_disconnection_link",
+        "get_bypass_ip"
+      ],
+      "main_only": [],
+      "reason": "{server} write '{name}' is Alice's. Give him the dashboard steps ([HAND]) instead."
+    },
+    "cloudflare": {
+      "read": "^(search|docs|whoami)$",
+      "main_only": [],
+      "main_write": true,
+      "reason": "only the orchestrator may call Cloudflare execute."
+    }
+  }
+}

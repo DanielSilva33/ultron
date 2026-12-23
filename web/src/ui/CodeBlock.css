@@ -1,0 +1,2 @@
+/* Ported from harnaissance (MIT), web/src/ui/CodeBlock.css; changed: long lines wrap. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+.code-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-button); padding: var(--sp-10) var(--sp-14); font-size: var(--text-sm); line-height: 1.6; color: var(--text-soft); margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }

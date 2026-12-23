@@ -1,0 +1,22 @@
+/* Runs: a dense table; on a phone each row folds into two lines. */
+.run-list { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
+.run-list th { padding: var(--sp-6) var(--sp-10); text-align: left; font-size: var(--text-2xs); font-weight: var(--weight-medium); color: var(--muted); white-space: nowrap; }
+.run-list td { padding: 7px var(--sp-10); border-top: 1px solid var(--divider); white-space: nowrap; }
+.run-list .num { text-align: right; font-family: var(--mono); font-size: var(--text-xs); }
+.run-list tbody tr { position: relative; }
+.run-list tbody tr:hover { background: var(--surface-2); }
+.run-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--weight-medium); text-align: left; }
+.run-open::after { content: ""; position: absolute; inset: 0; }
+.run-list tr:has(.run-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ds .run-open:focus-visible { outline: none; }
+.run-item { font-family: var(--mono); font-size: var(--text-xs); color: var(--text-soft); }
+.run-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-10); margin-top: var(--sp-12); }
+
+@media (max-width: 760px) {
+  .run-list, .run-list tbody { display: block; }
+  .run-list thead { display: none; }
+  .run-list tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-10); min-height: var(--touch); padding: var(--sp-10) 0; border-top: 1px solid var(--divider); }
+  .run-list td { padding: 0; border: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .run-list td.run-model { display: none; }
+  .run-list td.run-agent { flex: 1 1 55%; }
+}

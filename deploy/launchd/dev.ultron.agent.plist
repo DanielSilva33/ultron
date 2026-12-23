@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Ultron edge agent: ships the spool and transcript usage to the brain.
+  A template: `ultron install` fills it, writes it into
+  ~/Library/LaunchAgents and loads it.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.__NAME__.agent</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__ULTRON_BIN__</string>
+		<string>agent</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>ULTRON_HOME</key>
+		<string>__ULTRON_HOME__</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>5</integer>
+	<key>Umask</key>
+	<integer>63</integer>
+	<key>StandardOutPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-agent.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-agent.log</string>
+</dict>
+</plist>

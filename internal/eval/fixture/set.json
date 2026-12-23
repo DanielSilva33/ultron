@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "name": "fixture",
+  "corpus": [
+    {
+      "name": "shared",
+      "root": "corpus/shared",
+      "scope": "shared:demo"
+    },
+    {
+      "name": "demo-app",
+      "root": "corpus/demo-app",
+      "scope": "project:demo-app"
+    },
+    {
+      "name": "demo-billing",
+      "root": "corpus/demo-billing",
+      "scope": "project:demo-billing"
+    }
+  ],
+  "subsets": [
+    "lesson",
+    "decision",
+    "superseded",
+    "paraphrase",
+    "pt",
+    "identifier",
+    "cross_project"
+  ],
+  "gates": {
+    "*": {
+      "recall_at_5_min": 0.7,
+      "recall_at_10_min": 0.75,
+      "recall_at_20_min": 0.75,
+      "mrr_at_10_min": 0.55,
+      "scope_leaks_max": 0
+    },
+    "search": {
+      "recall_at_5_min": 0.7,
+      "recall_at_10_min": 0.75,
+      "recall_at_20_min": 0.75,
+      "mrr_at_10_min": 0.55,
+      "stale_hit_rate_max": 0.05,
+      "scope_leaks_max": 0,
+      "tokens_median_max": 600
+    },
+    "search-degraded": {
+      "recall_at_5_min": 0.7,
+      "recall_at_10_min": 0.75,
+      "recall_at_20_min": 0.75,
+      "mrr_at_10_min": 0.55,
+      "stale_hit_rate_max": 0.05,
+      "scope_leaks_max": 0,
+      "tokens_median_max": 600
+    }
+  },
+  "queries": [
+    {
+      "id": "lesson-sql-tests",
+      "query": "should I run the real postgres tests when I change a SQL query",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/testing.md#run-the-real-postgres-suite-for-sql-changes"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "lesson-db-url",
+      "query": "how to build a database connection URL that has a password",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/lessons/backend.md#build-database-urls-with-neturl"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "lesson-stash",
+      "query": "is it safe to use git stash in a worktree",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/git.md#never-use-a-bare-stash-in-a-shared-worktree"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "lesson-dark-mode",
+      "query": "can I add a dark mode variant to a component",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/lessons/frontend.md#light-theme-only"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "lesson-log-subject",
+      "query": "may I log the subject id in an error message",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/lessons/backend.md#never-log-a-subject-identifier"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "lesson-e2e-retry",
+      "query": "the end-to-end test went red once, should I retry it",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/testing.md#retry-a-flaky-end-to-end-test-once"
+      ],
+      "subset": "lesson"
+    },
+    {
+      "id": "decision-rate-limit",
+      "query": "what do rate limits key on",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-15-rate-limits.md#decision"
+      ],
+      "subset": "decision"
+    },
+    {
+      "id": "decision-cache-ttl",
+      "query": "how long are settings cached in Redis",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/docs/architecture.md#cache-layer"
+      ],
+      "subset": "decision"
+    },
+    {
+      "id": "decision-milestone",
+      "query": "what is the current milestone",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/docs/status.md#current-milestone"
+      ],
+      "subset": "decision"
+    },
+    {
+      "id": "decision-blocked",
+      "query": "why is the billing webhook blocked",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/docs/status.md#blocked-items"
+      ],
+      "subset": "decision"
+    },
+    {
+      "id": "decision-invoice-edit",
+      "query": "can an issued invoice be edited",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-billing/decisions/DB-03-immutable-invoices.md#decision"
+      ],
+      "subset": "decision"
+    },
+    {
+      "id": "stale-sessions-store",
+      "query": "which database stores login sessions",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-12-sessions-postgres.md"
+      ],
+      "subset": "superseded",
+      "must_not": [
+        "demo-app/decisions/DA-07-sessions-mysql.md"
+      ]
+    },
+    {
+      "id": "stale-backup-cadence",
+      "query": "how often is the database backed up",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-18-backups.md"
+      ],
+      "subset": "superseded",
+      "must_not": [
+        "demo-app/decisions/DA-09-weekly-backups.md"
+      ]
+    },
+    {
+      "id": "stale-webhook-retry",
+      "query": "how are failed payment webhooks retried",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-billing/decisions/DB-05-webhook-backoff.md"
+      ],
+      "subset": "superseded",
+      "must_not": [
+        "demo-billing/decisions/DB-02-webhook-retries.md"
+      ]
+    },
+    {
+      "id": "stale-mysql-sessions",
+      "query": "is MySQL still used for sessions",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-12-sessions-postgres.md"
+      ],
+      "subset": "superseded",
+      "must_not": [
+        "demo-app/decisions/DA-07-sessions-mysql.md"
+      ]
+    },
+    {
+      "id": "para-rollback",
+      "query": "a fresh version broke production, how do I undo it",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/runbooks/deploy.md#roll-back-a-bad-release"
+      ],
+      "subset": "paraphrase"
+    },
+    {
+      "id": "para-negative-control",
+      "query": "how do I make sure a check really catches regressions",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/testing.md#break-every-new-test-once"
+      ],
+      "subset": "paraphrase"
+    },
+    {
+      "id": "para-double-charge",
+      "query": "how do we avoid double billing a customer",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-billing/lessons/payments.md#idempotency-key-on-every-charge"
+      ],
+      "subset": "paraphrase"
+    },
+    {
+      "id": "para-money-type",
+      "query": "which numeric type for prices",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-billing/lessons/payments.md#store-amounts-in-cents"
+      ],
+      "subset": "paraphrase"
+    },
+    {
+      "id": "pt-stash",
+      "query": "posso usar git stash numa worktree?",
+      "lang": "pt",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/git.md#never-use-a-bare-stash-in-a-shared-worktree"
+      ],
+      "subset": "pt",
+      "pair": "lesson-stash"
+    },
+    {
+      "id": "pt-rate-limit",
+      "query": "os limites de taxa usam qual chave?",
+      "lang": "pt",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-15-rate-limits.md#decision"
+      ],
+      "subset": "pt",
+      "pair": "decision-rate-limit"
+    },
+    {
+      "id": "pt-backup-cadence",
+      "query": "com que frequência o banco de dados é copiado?",
+      "lang": "pt",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-18-backups.md"
+      ],
+      "subset": "pt",
+      "must_not": [
+        "demo-app/decisions/DA-09-weekly-backups.md"
+      ],
+      "pair": "stale-backup-cadence"
+    },
+    {
+      "id": "pt-rollback-own",
+      "query": "como desfaço um deploy que quebrou?",
+      "lang": "pt",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/runbooks/deploy.md#roll-back-a-bad-release"
+      ],
+      "subset": "pt"
+    },
+    {
+      "id": "pt-session-own",
+      "query": "onde fica a sessão de login hoje?",
+      "lang": "pt",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-12-sessions-postgres.md"
+      ],
+      "subset": "pt",
+      "must_not": [
+        "demo-app/decisions/DA-07-sessions-mysql.md"
+      ]
+    },
+    {
+      "id": "pt-theme-own",
+      "query": "o design system tem tema escuro?",
+      "lang": "pt",
+      "caller": "operator",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/lessons/frontend.md#light-theme-only"
+      ],
+      "subset": "pt"
+    },
+    {
+      "id": "id-da-15",
+      "query": "DA-15",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/decisions/DA-15-rate-limits.md"
+      ],
+      "subset": "identifier"
+    },
+    {
+      "id": "id-deploy-path",
+      "query": "rotate key runbooks/deploy.md",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-app/runbooks/deploy.md#rotate-the-signing-key"
+      ],
+      "subset": "identifier"
+    },
+    {
+      "id": "id-db-03",
+      "query": "DB-03",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "demo-billing/decisions/DB-03-immutable-invoices.md"
+      ],
+      "subset": "identifier"
+    },
+    {
+      "id": "cross-shared-sql",
+      "query": "billing query changed, which suite proves the SQL",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/testing.md#run-the-real-postgres-suite-for-sql-changes"
+      ],
+      "subset": "cross_project"
+    },
+    {
+      "id": "cross-shared-trailer",
+      "query": "can a commit message end with a Key: value line",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [
+        "shared/lessons/git.md#keep-the-author-line-clean"
+      ],
+      "subset": "cross_project"
+    },
+    {
+      "id": "cross-leak-refund",
+      "query": "how do I refund a charge",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-app",
+        "shared:demo"
+      ],
+      "expect": [],
+      "subset": "cross_project"
+    },
+    {
+      "id": "cross-leak-rollback",
+      "query": "how do I roll back a bad release",
+      "lang": "en",
+      "caller": "agent",
+      "scope": [
+        "project:demo-billing",
+        "shared:demo"
+      ],
+      "expect": [],
+      "subset": "cross_project"
+    }
+  ]
+}

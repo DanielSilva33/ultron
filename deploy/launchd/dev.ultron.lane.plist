@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The task loop of one project of lane.json. A template that
+  `ultron lane service install PROJECT` fills in and loads; nothing else does.
+  It holds no secret and no environment: the loop reads the Ultron home.
+  ThrottleInterval: one that cannot start is tried once a minute.
+  ExitTimeOut: a session gets its grace and a gate posts "did not run".
+  Interactive: launchd slows a gate down otherwise.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>__LABEL__</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__ULTRON_BIN__</string>
+		<string>lane</string>
+		<string>run</string>
+		<string>--project</string>
+		<string>__PROJECT__</string>
+		<string>--service</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>60</integer>
+	<key>ExitTimeOut</key>
+	<integer>45</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>Umask</key>
+	<integer>63</integer>
+	<key>StandardOutPath</key>
+	<string>__LOG__</string>
+	<key>StandardErrorPath</key>
+	<string>__LOG__</string>
+</dict>
+</plist>

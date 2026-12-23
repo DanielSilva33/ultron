@@ -1,0 +1,51 @@
+# The test Postgres: every dbtest, e2e, smoke and eval scratch database runs
+# here, never on the live ultron-pg. Own compose project, own volume, own
+# password, 127.0.0.1:5441 only. Managed by scripts/test-pg.sh; the name has
+# no ultron- prefix so agents may restart it after a crash.
+name: utest
+
+services:
+  utest-pg:
+    # The live server's pinned image: tests see what production runs.
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    container_name: utest-pg
+    environment:
+      POSTGRES_USER: ultron
+      POSTGRES_DB: ultron
+      POSTGRES_PASSWORD_FILE: /run/secrets/utest_pg_password
+    secrets: [utest_pg_password]
+    # cluster_name is the identity scratchdb checks before it creates a
+    # database. Durability is off: a test server loses nothing it needs.
+    command:
+      - postgres
+      - -c
+      - cluster_name=utest-pg
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - fsync=off
+      - -c
+      - synchronous_commit=off
+      - -c
+      - full_page_writes=off
+    ports:
+      - "127.0.0.1:5441:5432"
+    volumes:
+      - utest-pgdata:/var/lib/postgresql/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ultron -d ultron"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+secrets:
+  utest_pg_password:
+    file: ${UTEST_PG_PASSWORD_FILE:-${HOME}/.config/utest-pg/password}
+
+volumes:
+  utest-pgdata:
+    name: utest-pgdata

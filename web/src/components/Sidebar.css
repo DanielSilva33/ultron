@@ -1,0 +1,41 @@
+/* Ported from harnaissance (MIT), web/src/Sidebar.css and styles.css (the app frame); changed: the page scrolls and the
+   sidebar sticks, the phone gets a bar and a menu. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; }
+.ds.side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100dvh; padding: var(--sp-18) var(--sp-12); border-right: 1px solid var(--divider); background: var(--side); overflow-y: auto; }
+.side-bar { display: flex; align-items: center; gap: var(--sp-8); padding: var(--sp-2) var(--sp-10) var(--sp-18); }
+.brand { flex: 1; font-weight: var(--weight-bold); letter-spacing: -0.04em; font-size: var(--text-2xl); }
+.side-page, .side-toggle { display: none; }
+.side-body { flex: 1; display: flex; flex-direction: column; }
+.side-band { display: flex; flex-direction: column; gap: var(--sp-2); }
+.side-projects { margin-top: var(--sp-14); padding-top: var(--sp-10); border-top: 1px solid var(--divider); }
+.side-section-head { padding: var(--sp-4) var(--sp-10); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--muted); }
+.side-empty { margin: 0; padding: var(--sp-4) var(--sp-10); color: var(--muted); font-size: var(--text-xs); }
+.side-item { display: flex; align-items: center; gap: var(--sp-8); padding: 7px var(--sp-10); border-radius: var(--radius-row); color: var(--muted); font: var(--weight-medium) var(--text-base) var(--sans); }
+.side-item > span:first-of-type { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-item:hover { color: var(--text); background: var(--surface); }
+.side-item.on { color: var(--text); background: var(--surface-2); box-shadow: var(--shadow-inset); }
+.side-icon { flex: none; color: var(--subtle); fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.side-item:hover .side-icon, .side-item.on .side-icon { color: var(--text); }
+.side-avatar { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-soft); font: var(--weight-semibold) 11px/1 var(--sans); }
+.side-item.on .side-avatar { background: var(--text); color: var(--side); border-color: var(--text); }
+.side-count { flex: none; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--info-bg); color: var(--info); font: var(--weight-semibold) 11px/16px var(--sans); text-align: center; }
+.side-foot { display: grid; gap: var(--sp-14); margin-top: auto; padding: var(--sp-18) var(--sp-10) 0; }
+.side-limits { display: grid; gap: var(--sp-12); padding-top: var(--sp-14); border-top: 1px solid var(--divider); }
+.side-link { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-8); min-height: 28px; }
+.side-state { display: inline-flex; align-items: center; gap: var(--sp-6); color: var(--muted); font-size: var(--text-xs); }
+.side-state::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.side-state[data-state="open"]::before { background: var(--ok); }
+.side-state[data-state="closed"]::before { background: var(--bad); }
+.side-state[data-state="stale"]::before { background: var(--warn); }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ds.side { z-index: var(--z-overlay); display: block; height: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--divider); overflow: visible; }
+  .side-bar { height: 52px; padding: 0 var(--sp-8) 0 var(--sp-16); }
+  .brand { flex: none; }
+  .side-page { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--text-base); }
+  .side-toggle { display: block; flex: none; min-width: 64px; min-height: var(--touch); padding: 0 var(--sp-8); border: 0; border-radius: var(--radius-row); background: none; color: var(--text); font: var(--weight-medium) var(--text-base) var(--sans); }
+  .side-body { display: none; }
+  .side[data-open] .side-body { position: absolute; inset: 100% 0 auto; display: flex; height: calc(100dvh - 53px); padding: var(--sp-12) var(--sp-16) var(--sp-24); background: var(--side); overflow-y: auto; overscroll-behavior: contain; }
+  .side-item { min-height: var(--touch); }
+}

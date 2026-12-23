@@ -1,0 +1,4 @@
+/* Runs: filters over one card of rows. */
+.run-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-8); margin: var(--sp-12) 0; }
+.run-filters input { max-width: 320px; }
+@media (max-width: 760px) { .run-filters input { max-width: none; } }

@@ -1,0 +1,5 @@
+/* Ported from harnaissance (MIT), web/src/ui/Field.css. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+.field, .field-text { display: flex; flex-direction: column; gap: var(--sp-6); }
+.field-label, .field-text label { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-soft); }
+.field-hint { font-size: var(--text-sm); color: var(--muted); }
+.ds .field-error { color: var(--bad); font-size: var(--text-md); margin: 0; }

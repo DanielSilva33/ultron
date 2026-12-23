@@ -1,0 +1,12 @@
+/* Ultron's face. The canvas reads these per mount; every colour is a token, so the light theme follows. */
+.sphere {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  --sphere-calm: var(--info);
+  --sphere-amber: var(--warn);
+  --sphere-red: var(--bad);
+  --sphere-dim: var(--muted);
+  --sphere-blend: add;
+}
+:root[data-theme="light"] .sphere { --sphere-blend: cover; }

@@ -1,0 +1,6 @@
+/* Ported from harnaissance (MIT), web/src/ui/List.css; changed: only the link row. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+.link-row { display: flex; align-items: center; gap: var(--sp-10); min-height: 38px; padding: var(--sp-6) var(--sp-12); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2); font-size: var(--text-md); color: var(--text-soft); }
+.link-row:hover { border-color: var(--border-strong); color: var(--text); }
+.link-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-8); }
+.link-row .arrow { color: var(--muted); }
+@media (max-width: 760px) { .link-row { min-height: var(--touch); } }

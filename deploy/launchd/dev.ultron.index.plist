@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Ultron index every 30 minutes: mirrors the configured roots and the
+  discovered roots that config.json's index.discover.enable names.
+  A template: `ultron install` fills it, writes it into
+  ~/Library/LaunchAgents and loads it when config.json has an index block.
+  A run that finds another one active exits ("another run is active"); a
+  guarded root or a refused file exits non-zero and the next run retries.
+  The log holds counts, guard lines and errors, which may name a path;
+  never a file's content.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dev.__NAME__.index</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>__ULTRON_BIN__</string>
+		<string>index</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>ULTRON_HOME</key>
+		<string>__ULTRON_HOME__</string>
+	</dict>
+	<key>StartInterval</key>
+	<integer>1800</integer>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>15</integer>
+	<key>Umask</key>
+	<integer>63</integer>
+	<key>StandardOutPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-index.log</string>
+	<key>StandardErrorPath</key>
+	<string>__HOME__/Library/Logs/__NAME__-index.log</string>
+</dict>
+</plist>

@@ -1,0 +1,180 @@
+# Ultron brain + its own Postgres. Own compose project, own volume, published
+# on 127.0.0.1 only. Never a product database.
+# Secrets come from ULTRON_HOME (default ~/.config/ultron), created by
+# `ultron token init`; there is no .env.
+# `ultron install --brain` fills in the names, ports and embedder of the brain
+# block of config.json (internal/install/compose.go) and keeps the result; this
+# file alone is the default Ultron without an embedder. Changing the volume, a
+# network or ultron-pg makes compose create it again on every Mac that has it.
+name: ultron
+
+services:
+  ultron-pg:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    container_name: ultron-pg
+    environment:
+      POSTGRES_USER: ultron
+      POSTGRES_DB: ultron
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_password]
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - ultron-pgdata:/var/lib/postgresql/data
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ultron -d ultron"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  # One-shot: applies migrations as the superuser and sets the ultron_app and
+  # ultron_ro passwords. The brain itself cannot run DDL.
+  migrate:
+    image: ultron-brain:dev
+    container_name: ultron-migrate
+    command: ["migrate"]
+    depends_on:
+      ultron-pg:
+        condition: service_healthy
+    environment:
+      ULTRON_DATABASE_URL: postgres://ultron@ultron-pg:5432/ultron?sslmode=disable
+      ULTRON_DATABASE_PASSWORD_FILE: /run/secrets/pg_password
+      ULTRON_APP_PASSWORD_FILE: /run/secrets/pg_app_password
+      ULTRON_RO_PASSWORD_FILE: /run/secrets/pg_ro_password
+    secrets: [pg_password, pg_app_password, pg_ro_password]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+
+  brain:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        TAGS: ${ULTRON_BUILD_TAGS:-}
+    image: ultron-brain:dev
+    container_name: ultron-brain
+    depends_on:
+      ultron-pg:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      ULTRON_LISTEN: 0.0.0.0:7730
+      ULTRON_PUBLIC_PORT: "7730"
+      ULTRON_DATABASE_URL: postgres://ultron_app@ultron-pg:5432/ultron?sslmode=disable
+      ULTRON_DATABASE_PASSWORD_FILE: /run/secrets/pg_app_password
+      # The read API connects as ultron_ro with this password.
+      ULTRON_RO_PASSWORD_FILE: /run/secrets/pg_ro_password
+      ULTRON_TOKEN_HASHES_FILE: /run/secrets/token_hashes
+      # The doc route takes each root's scope from the roots file that
+      # `ultron index` writes, never from config.json. The folder
+      # is mounted, not the file: compose boots before the first index run
+      # (no file = no roots), and an atomic rewrite shows after a restart.
+      ULTRON_INDEX_FILE: /run/ultron-index/roots.json
+      ULTRON_LOG_LEVEL: info
+      # Days a search is logged; 0 logs none.
+      ULTRON_SEARCH_LOG_DAYS: ${ULTRON_SEARCH_LOG_DAYS:-180}
+      # A claim with no sign of life ends after this; 0 never. It outlasts a
+      # gate that waits 45m for its slot and runs for its hour. This line is
+      # where the value is kept: `ultron install --brain` reads this file, and
+      # a variable of one shell is gone at the next install.
+      ULTRON_ITEM_LEASE: ${ULTRON_ITEM_LEASE:-120m}
+      # Weekly use (percent) from which an ended claim costs no attempt. Keep
+      # it equal to the governor's hold_7d, which only the edge reads.
+      ULTRON_ITEM_HOLD_7D: ${ULTRON_ITEM_HOLD_7D:-55}
+      ULTRON_MEMORY_DIR: /var/lib/ultron/memory
+      # Days a captured session turn is kept; 0 keeps every turn.
+      ULTRON_TURN_RETENTION_DAYS: ${ULTRON_TURN_RETENTION_DAYS:-0}
+      # on: the brain takes memories the edge read out of typed words.
+      # The first one shuts older brains out of the journal.
+      ULTRON_HARVEST: ${ULTRON_HARVEST:-off}
+      # The vector leg: no address, and search answers by words,
+      # unless the embedder below is asked for. The model id must equal its
+      # EMBED_MODEL: a response under another id is refused.
+      ULTRON_EMBED_URL: ${ULTRON_VECTOR_SEARCH:+http://embedder:8080/v1/embeddings}
+      ULTRON_EMBED_MODEL: ${ULTRON_VECTOR_SEARCH:+granite-r2-f16-13cf906c}
+      # The embed network's subnet: the brain connects to the embedder only
+      # inside it (or loopback), whatever the name resolves to.
+      ULTRON_EMBED_NET: 10.221.0.0/28
+    # embed: the only network the embedder is on, and it has no route out.
+    networks: [default, embed]
+    secrets: [pg_app_password, pg_ro_password, token_hashes]
+    # The memory journal and export: the one host folder the brain writes.
+    # The index allowlist (roots only) is mounted read-only.
+    volumes:
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/memory:/var/lib/ultron/memory
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/index:/run/ultron-index:ro
+    ports:
+      - "127.0.0.1:7730:7730"
+    mem_limit: 128m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "/ultron", "doctor", "--healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  # The embedder (ADR-0004): granite r2 f16 in the pinned llama.cpp server.
+  # It reads chunk text, so it has no way out: its one network is internal
+  # (no gateway, no DNS beyond compose) and it publishes no port; only the
+  # brain shares that network. The brain does not depend on it: without it
+  # search answers degraded: no-vector. The model file is checked against
+  # its pinned sha256 on every start and a mismatch exits 2. The id in
+  # --alias carries the hash prefix: a new file is a new id, and the brain
+  # re-embeds. The folder is mounted, not the file. A choice: by
+  # hand it is ULTRON_VECTOR_SEARCH=on docker compose --profile embedder ...
+  embedder:
+    profiles: [embedder]
+    image: ghcr.io/ggml-org/llama.cpp@sha256:ab99642c0973d2fd4ba23b8ebfd3431b68f3008fcb2ba0273ef26958828b7131
+    container_name: ultron-embedder
+    environment:
+      EMBED_SHA256: 13cf906cd8dec39c8885bb98d452e1ded48af8a81be0f14c542075470621c6bc
+      EMBED_MODEL: granite-r2-f16-13cf906c
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "$$EMBED_SHA256  /models/granite-f16.gguf" | sha256sum -c - >/dev/null || { echo "embedder: model sha256 mismatch" >&2; exit 2; }
+        exec /app/llama-server -m /models/granite-f16.gguf --alias "$$EMBED_MODEL" --embeddings --host 0.0.0.0 --port 8080 -np 4 -c 2048 -b 2048 -ub 512 --no-slots -t 4
+    volumes:
+      - ${ULTRON_HOME:-${HOME}/.config/ultron}/models:/models:ro
+    networks: [embed]
+    mem_limit: 768m
+    cpus: 4
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: on-failure:3
+
+networks:
+  default: {}
+  embed:
+    internal: true
+    # Pinned: the brain's ULTRON_EMBED_NET must name it.
+    ipam:
+      config:
+        - subnet: 10.221.0.0/28
+
+secrets:
+  pg_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_password
+  pg_app_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_app_password
+  pg_ro_password:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/pg_ro_password
+  token_hashes:
+    file: ${ULTRON_HOME:-${HOME}/.config/ultron}/token-hashes.json
+
+volumes:
+  ultron-pgdata:
+    name: ultron-pgdata

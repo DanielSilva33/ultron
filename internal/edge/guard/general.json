@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "shell_tools": ["Bash"],
+  "write_tools": ["Edit", "Write", "NotebookEdit"],
+  "worktrees": ".worktrees",
+  "checkouts": [],
+  "roles": {},
+  "text": [],
+  "attribution": { "match": null, "reason": "" },
+  "read_only_commands": [],
+  "read_only_args": {},
+  "secret_files": {
+    "name": "(?i)(^|[/=@:,'\"({])\\.env(\\.[A-Za-z0-9_-]+)*(\\.?[*?\\[{~]|['\"),:}]|$)",
+    "word": "(?i)(^|/)\\.env(\\.[A-Za-z0-9_-]+)*$",
+    "except": "(?i)\\.env\\.(example|sample|template)($|[^A-Za-z0-9_.-])",
+    "not_run": ["test", "[", "[["],
+    "samples": [".env", ".env.local", ".env.prod"],
+    "reason": "commands may not touch env files ({arg}): they hold secrets.",
+    "search_reason": "a recursive grep over {arg} reads the env files of {checkout}. Name a subfolder, or add --exclude='.env*'."
+  },
+  "hidden_verbs": ["push", "filter-branch", "filter-repo"],
+  "commands": [
+    { "run": ["git-filter-repo", "bfg"], "reason": "{cmd} rewrites history. That is the owner's, in their own terminal." }
+  ],
+  "wrappers": [],
+  "clis": [],
+  "git": {
+    "read": [],
+    "push": { "remote": "", "branch": null, "branches": "plain", "flags": [], "note": "" },
+    "rules": [
+      { "run": ["filter-branch", "filter-repo"], "reason": "'git {cmd}' rewrites history. That is the owner's, in their own terminal." },
+      { "run": ["reflog"], "arg1": "^(expire|delete)$", "reason": "'git {cmd} {args}' removes the way back to lost commits." },
+      { "run": ["gc"], "arg": "^--prune(=|$)", "reason": "'git {cmd} {args}' removes the way back to lost commits." }
+    ]
+  },
+  "gh": { "read": [], "main": [], "deny": [], "deny_api": null, "deny_reason": "" },
+  "write": {
+    "deny": [
+      {
+        "name": "(?i)^\\.env(\\..+)?$",
+        "except": "(?i)^\\.env\\.(example|sample|template)$",
+        "reason": "env files hold secrets and are written by the owner."
+      }
+    ],
+    "scratch": [],
+    "agents": [],
+    "shell_closed": ["~/.ssh"],
+    "shell_reason": "agents may not write {arg} from the shell.",
+    "snapshot": { "dir": "", "docs": [] }
+  },
+  "mcp": {},
+  "aliases": {
+    "g": "git",
+    "gp": "git push", "gpd": "git push --dry-run", "gpv": "git push --verbose", "gpu": "git push upstream",
+    "gpf": "git push --force-with-lease --force-if-includes", "gpf!": "git push --force",
+    "gpsup": "git push --set-upstream origin $(git_current_branch)",
+    "gpsupf": "git push --set-upstream origin $(git_current_branch) --force-with-lease --force-if-includes",
+    "gpoat": "git push origin --all && git push origin --tags", "gpod": "git push origin --delete",
+    "ggpush": "git push origin \"$(git_current_branch)\"",
+    "ggp": "git push origin", "ggpnp": "git pull && git push origin", "ggf": "git push --force origin", "ggfl": "git push --force-with-lease origin",
+    "grename": "git push origin --delete", "git-svn-dcommit-push": "git svn dcommit && git push github $(git_main_branch):svntrunk",
+    "grh": "git reset", "gru": "git reset --", "grhh": "git reset --hard", "grhk": "git reset --keep", "grhs": "git reset --soft",
+    "grpa": "git reset --patch", "groh": "git reset origin/$(git_current_branch) --hard",
+    "gpristine": "git reset --hard && git clean --force -dfx", "gwipe": "git reset --hard && git clean --force -df",
+    "gunwip": "git reset HEAD~1", "gunwipall": "git reset HEAD~1",
+    "grb": "git rebase", "grba": "git rebase --abort", "grbc": "git rebase --continue", "grbs": "git rebase --skip", "grbo": "git rebase --onto",
+    "grbi": "git rebase --interactive", "grbia": "git rebase --interactive --autosquash", "grbd": "git rebase $(git_develop_branch)",
+    "grbm": "git rebase $(git_main_branch)", "grbmi": "git rebase $(git_main_branch) --interactive", "grbmia": "git rebase $(git_main_branch) --interactive --autosquash",
+    "grbom": "git rebase origin/$(git_main_branch)", "grbum": "git rebase upstream/$(git_main_branch)",
+    "gclean": "git clean --interactive -d",
+    "gco": "git checkout", "gcor": "git checkout --recurse-submodules", "gcb": "git checkout -b", "gcB": "git checkout -B",
+    "gcd": "git checkout $(git_develop_branch)", "gcm": "git checkout $(git_main_branch)",
+    "grs": "git restore", "grss": "git restore --source", "grst": "git restore --staged",
+    "gsw": "git switch", "gswc": "git switch --create", "gswd": "git switch $(git_develop_branch)", "gswm": "git switch $(git_main_branch)",
+    "gbd": "git branch --delete", "gbD": "git branch --delete --force", "gbm": "git branch --move",
+    "gbda": "git branch --delete $(merged)", "gbds": "git branch -D $(merged)",
+    "gbgd": "git branch -d $(gone)", "gbgD": "git branch -D $(gone)",
+    "gstc": "git stash clear", "gstd": "git stash drop", "gstp": "git stash pop",
+    "gwtrm": "git worktree remove", "grrm": "git remote remove", "grset": "git remote set-url", "grmc": "git rm --cached", "grm": "git rm"
+  }
+}

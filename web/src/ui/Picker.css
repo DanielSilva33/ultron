@@ -1,0 +1,25 @@
+/* Ported from harnaissance (MIT), web/src/ui/Picker.css; changed: the menu is positioned by CSS (.picker-wrap, .picker-pop), no search box. Licence: web/THIRD_PARTY/harnaissance/LICENSE. */
+/* Picker: a button with its current value, opening a menu of options. */
+.picker { display: inline-flex; align-items: center; gap: var(--sp-6); min-height: 30px; padding: var(--sp-4) var(--sp-10); border: 1px solid var(--border); border-radius: var(--radius-chip); background: var(--bg); color: var(--text); font: var(--weight-medium) var(--text-sm) var(--sans); cursor: pointer; max-width: 240px; }
+.picker:hover { border-color: var(--border-strong); }
+.picker.on { border-color: var(--accent-border); background: var(--accent-bg); }
+.picker-label { color: var(--muted); font-weight: var(--weight-regular); }
+.picker-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-caret { color: var(--muted); font-size: var(--text-3xs); }
+.picker-menu { display: flex; flex-direction: column; gap: 1px; max-height: 240px; overflow-y: auto; }
+.picker-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; padding: var(--sp-6) var(--sp-10); border-radius: var(--radius-sm); background: none; border: 0; color: var(--text); font: var(--text-md) var(--sans); cursor: pointer; }
+.picker-item:hover, .picker-item:focus-visible { background: var(--surface-2); }
+.picker-item:focus-visible { outline-offset: -2px; }
+.picker-item.on { background: var(--accent-bg); color: var(--accent-soft); }
+.picker-item small { color: var(--muted); font-size: var(--text-xs); }
+.picker-wrap { position: relative; display: inline-flex; }
+.picker-pop { position: absolute; top: calc(100% + var(--sp-6)); left: 0; z-index: var(--z-toast); min-width: 176px; width: max-content; max-width: 320px; padding: var(--sp-4); border: 1px solid var(--border-strong); border-radius: var(--radius-input); background: var(--surface); box-shadow: var(--shadow-toast); animation: ds-fade var(--dur-base) var(--ease-out); }
+.picker-pop.end { left: auto; right: 0; }
+@media (prefers-reduced-motion: reduce) { .picker-pop { animation: none; } }
+/* On a phone the menu is a sheet at the bottom: no anchor to fall off the screen. */
+@media (max-width: 760px) {
+  .picker { min-height: var(--touch); }
+  .picker-item { min-height: var(--touch); justify-content: center; }
+  .picker-pop, .picker-pop.end { position: fixed; top: auto; left: var(--sp-12); right: var(--sp-12); bottom: var(--sp-12); width: auto; max-width: none; }
+  .picker-menu { max-height: 50vh; }
+}

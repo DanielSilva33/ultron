@@ -1,0 +1,9 @@
+DEMO-7 backend-dev · opus/high · killed 14:02Z (6m ago) after 38m · 212k in / 9k out
+run a1b2c3d4e5f60718 · project demo-app
+base 6b73ae7 (main) → head a41c9e2 · 2 commits
+  a41c9e2 Add the handler
+  9f00c1d Add the red test
+dirty (3):  M handlers/x.go · A  handlers/x_test.go · ?? migrations/040_y.sql
+wip: refs/wip/a1b2c3d4e5f60718 c0ffee1
+last mark: "handler + red test done | next: migration, then dbtest" (13:59Z)
+last events: Edit · Bash exit 1 · Bash commit · Read · Bash denied

@@ -1,0 +1,114 @@
+# Lines of tracked files that the scanner flags and a person read: they open
+# nothing. One row per line and rule: file, rule, digest of the line. A line
+# that changes needs a new row, which the failing test prints
+# (TestTrackedFilesArePublic). Read the line first: a real key gets no row.
+
+# Checksums of published model files, an import path, the shape of a key in an expression,
+# words of the text that stand behind "token" or "pass".
+cmd/ultron/doctor.go assignment 0e9f82b08d9b
+cmd/ultron/lane_login.go sk-key bd8d64bddcf5
+cmd/ultron/site_watch_test.go assignment 14e5299f9d9a
+deploy/compose.yaml hex 04b440006363
+docs/lane.md sk-key 95da7eae6655
+docs/reference.md assignment 8bd0a507600b
+internal/backup/await_test.go assignment 322dd558cf41
+internal/install/testdata/compose.default.yaml hex 04b440006363
+internal/testutil/pgtest/refusing.go entropy 7366e208efb6
+scripts/eval-embedder.sh hex f961cb4efa0d
+scripts/eval-reranker.sh entropy 6f10456cbca2
+scripts/eval-reranker.sh hex 10679cfa3a31
+scripts/eval-reranker.sh hex 484463c5635d
+
+# Secrets planted in tests, made up; ids of public pages.
+cmd/ultron/eval_reranker_script_test.go hex 59a82ff37714
+cmd/ultron/fence_live_test.go assignment d159ef5fdeff
+cmd/ultron/index_missing_test.go entropy 9f28ae5f2b30
+cmd/ultron/public_test.go entropy 1b9a028aaa8e
+internal/backup/backup_test.go url-password caf52a30fa72
+internal/backup/docker_test.go assignment 155e4f04f2b6
+internal/backup/docker_test.go assignment 5caa3670dbec
+internal/backup/docker_test.go assignment 63c805c32216
+internal/backup/docker_test.go assignment 6e16bd55b84a
+internal/card/resolve_test.go pem de4a360986de
+internal/domain/provider_test.go url-password 927c0b20981f
+internal/edge/attr/canon_internal_test.go hex 452170ea7f46
+internal/edge/cmdhead_test.go assignment 74b0c31b4203
+internal/edge/cmdhead_test.go aws c5f6944c218a
+internal/edge/cmdhead_test.go entropy 5989f48ed6dc
+internal/edge/cmdhead_test.go sk-key 5989f48ed6dc
+internal/edge/cmdhead_test.go sk-key 74b0c31b4203
+internal/edge/discover/renamed_test.go assignment 5ea48aef680f
+internal/edge/docindex/docindex_test.go assignment ffb8e18c2eef
+internal/edge/hook_test.go assignment 22350079aad3
+internal/edge/hook_test.go assignment 28f08df62220
+internal/edge/hook_test.go entropy 28f08df62220
+internal/edge/hook_test.go entropy 3a7d8bc7cb1b
+internal/edge/hook_test.go entropy a518579b9abb
+internal/edge/hook_test.go sk-key 28f08df62220
+internal/edge/hook_test.go sk-key a518579b9abb
+internal/edge/hook_test.go url-password 3ed7c1d39668
+internal/edge/hook_test.go uuid 22350079aad3
+internal/edge/lane/forge_test.go entropy 231c81d58b65
+internal/edge/lane/packages_test.go entropy 19291be6a100
+internal/edge/lane/publish_test.go assignment 52895b83a8f0
+internal/edge/lane/rawcommit_test.go entropy 308f0d9a93bb
+internal/edge/lane/rawcommit_test.go entropy 4d53639b13a9
+internal/edge/lane/rawcommit_test.go pem 107eb3bf852c
+internal/edge/lane/rawcommit_test.go pem 308f0d9a93bb
+internal/edge/lane/rawcommit_test.go pem 79bdb4d99c74
+internal/edge/lane/rawcommit_test.go pem 72fb5a1d1f63
+internal/edge/lane/rawcommit_test.go pem e620824f4415
+internal/edge/lane/rebuild_test.go pem 444cea3b8d48
+internal/edge/lane/secret_links_test.go entropy f72bba32208c
+internal/edge/lane/secret_links_test.go entropy 6074ee001650
+internal/edge/lane/secret_links_test.go entropy d47e89f3a876
+internal/edge/lane/secret_links_test.go hex 244b24a06eb1
+internal/edge/lane/sources_test.go entropy 753f2dd48b23
+internal/edge/mark_test.go assignment e5be30b624e7
+internal/edge/mark_test.go entropy e5be30b624e7
+internal/edge/mark_test.go entropy fb5fb3e4ea30
+internal/edge/research/length_test.go entropy a1fa21e1c9f6
+internal/edge/turns/pass_test.go assignment 29fa50250d48
+internal/edge/turns/pass_test.go assignment c8d9dce035dd
+internal/edge/turns/pass_test.go pem bca5d3738afa
+internal/infra/brainclient/brainclient_test.go assignment cdff75c0b67b
+internal/infra/config/backup_test.go assignment de3bb247e2cc
+internal/infra/config/backup_test.go url-password 2d308b1f7dcd
+internal/infra/config/backup_test.go url-password b8730dee55d3
+internal/infra/config/gate_test.go url-password 528fdf1cd63a
+internal/infra/config/lane_live_test.go url-password 2a1bf783c8d2
+internal/infra/config/lane_publish_test.go url-password 058e75104cba
+internal/infra/embedder/embedder_test.go hex 18121869f67b
+internal/infra/embedder/embedder_test.go url-password 24ab4a5fc858
+internal/infra/gaterun/gaterun_test.go assignment 34fdcc51ec2b
+internal/repository/postgres/child_end_test.go entropy 5c4f1dab8e37
+internal/repository/postgres/gate_test.go assignment 34fdcc51ec2b
+internal/service/searchlog/searchlog_test.go assignment 51bf1acaeaa8
+internal/service/session/brief_test.go assignment 0a85586e85dc
+internal/service/session/brief_test.go sk-key 0a85586e85dc
+internal/service/session/gate_test.go assignment 27ea3a96092d
+internal/service/session/gate_test.go sk-key 27ea3a96092d
+web/src/api/board.test.ts url-password 43db53c21894
+web/src/api/http.test.ts assignment b872b17234d7
+
+# Captured hook payloads, scrubbed: ids of sessions and tools.
+internal/edge/testdata/hooks/real/PostToolBatch.main.agent.json entropy a260bbb61c26
+internal/edge/testdata/hooks/real/PostToolBatch.main.json entropy 4b527bd614a6
+internal/edge/testdata/hooks/real/PostToolBatch.subagent.json entropy d6876e56113c
+internal/edge/testdata/hooks/real/PostToolUse.Agent.async.json entropy cedfdf15fa7f
+internal/edge/testdata/hooks/real/PostToolUse.Agent.completed.json entropy 5f538e7ee577
+internal/edge/testdata/hooks/real/PostToolUse.Bash.json entropy 7b4efed70f62
+internal/edge/testdata/hooks/real/PostToolUse.Bash.subagent.json entropy d5df6450634a
+internal/edge/testdata/hooks/real/PostToolUse.SubagentHandback.json entropy 2402c8cc7f4f
+internal/edge/testdata/hooks/real/PreToolUse.Bash.json entropy 2c7233c7eae4
+
+# The scanner's own rule for a PEM block, and its canaries: made-up keys that
+# its check plants and looks for.
+internal/infra/scanner/canary.go anthropic c9a4c19fc560
+internal/infra/scanner/canary.go pem 83f3be0b762e
+internal/infra/scanner/canary.go sk-key c9a4c19fc560
+internal/infra/scanner/scanner.go pem 8fd67b4e1319
+internal/infra/scanner/mask_test.go assignment 711813799419
+# A local test database of the guard cases: the stock password of a container on localhost.
+internal/edge/guard/testdata/cases.json url-password 44a9abbe25b7
+internal/edge/harvest/planted.json assignment 9009cf94b80b
